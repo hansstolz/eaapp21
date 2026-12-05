@@ -12,6 +12,7 @@ import { DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useDocumentRefreshStore } from "@/app/stores/documents/document_store";
 import MovableDialog from "@/components/app/movable_dialog";
+import { openPdfPreview, showPdfDocuments } from "@/lib/document-pdf-preview";
 
 type DocumentType = "Costestimate" | "Invoice" | "Creditnote" | "Warranty" | "Reminders" | "Payments" | "Worksheet" | "Mail";
 const documentEndpoints: Partial<Record<DocumentType, string>> = {
@@ -104,9 +105,8 @@ function useDocumentRequest(props: Context) {
     const option = (name: string) => container.current?.querySelector<HTMLSelectElement>(`select[name="${name}"]`)?.value;
     if (!option("language")) { setError("Bitte eine Sprache auswählen."); return; }
     // Open during the click so the browser does not block the PDF window.
-    const preview = action === "print" ? window.open("", "_blank", "popup,width=1000,height=800") : null;
+    const preview = action === "print" ? openPdfPreview(`${props.documentType} PDF`) : null;
     if (action === "print" && !preview) { setError("Bitte Pop-ups für die PDF-Anzeige erlauben."); return; }
-    if (preview) { preview.opener = null; preview.document.title = `${props.documentType} PDF`; preview.document.body.textContent = "PDF wird erstellt…"; }
     setBusy(true);
     try {
       await props.beforeRequest?.();
@@ -119,23 +119,7 @@ function useDocumentRequest(props: Context) {
       if (!response.ok) throw new Error(result.error || "Dokumentanfrage fehlgeschlagen.");
       refreshDocuments();
       if (preview) {
-        const documents = result.documents as { filename: string; content: string; contentType: string; encoding: string }[];
-        if (!Array.isArray(documents) || !documents.length) throw new Error("Keine PDF-Dokumente erhalten.");
-        const urls: string[] = [];
-        preview.document.body.replaceChildren();
-        preview.document.body.style.margin = "0";
-        for (const document of documents) {
-          if (document.contentType !== "application/pdf" || document.encoding !== "base64") throw new Error("Ungültige PDF-Antwort.");
-          const bytes = Uint8Array.from(atob(document.content), (char) => char.charCodeAt(0));
-          const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-          urls.push(url);
-          const frame = preview.document.createElement("iframe");
-          frame.src = url; frame.title = document.filename; frame.style.cssText = "width:100%;height:95vh;border:0;display:block";
-          preview.document.body.append(frame);
-        }
-        const cleanup = window.setInterval(() => {
-          if (preview.closed) { urls.forEach((url) => URL.revokeObjectURL(url)); window.clearInterval(cleanup); }
-        }, 1000);
+        showPdfDocuments(preview, result.documents);
       } else toast.success("E-Mail wurde vom Mailserver angenommen.", {
         description: `Empfänger: ${result.email.accepted.join("; ")}`,
         duration: 10000,

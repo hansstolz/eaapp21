@@ -5,4 +5,5 @@ export type TDocument = {
   doc_name: string | null;
   sent_by: string | null;
   doc_no: string;
+  confirmed: boolean;
 };

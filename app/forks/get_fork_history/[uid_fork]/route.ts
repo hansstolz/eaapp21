@@ -18,8 +18,8 @@ export async function GET(
   const history = await prisma.ea_orders.findMany({
     where: { uid_fork: uidFork, user_group: session.userGroup },
     select: {
-      created_at: true, customer_no: true, customer_name: true,
-      customer_client_name: true, fork_in_date: true,
+      uid_order: true, created_at: true, customer_no: true, customer_name: true,
+      customer_client_name: true, fork_in_date: true, user_print_language: true,
     },
     orderBy: { created_at: "desc" },
   });

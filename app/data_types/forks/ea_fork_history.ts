@@ -1,4 +1,6 @@
 export type EaForkHistory = {
+  uid_order: number;
+  user_print_language: string | null;
   created_at: string | null;
   customer_no: number | null;
   customer_name: string | null;

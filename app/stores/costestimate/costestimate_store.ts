@@ -18,6 +18,7 @@ import { EaText } from "@/app/data_types/text/ea_text";
 import Order from "@/app/data_types/orders/order";
 import { toast } from "sonner";
 import { EaOrdersPositions } from "@/app/data_types/positions/ea_orders_positions";
+import { useDocumentRefreshStore } from "@/app/stores/documents/document_store";
 import {
   createPaginatedSlice,
   PaginatedSlice,
@@ -95,6 +96,7 @@ export const createCostestimateStore = create<
             isConfirmed: result.costestimate_confirm_check === 1,
             costestimate: result,
           });
+          useDocumentRefreshStore.getState().refreshDocuments();
         }
       }
     },

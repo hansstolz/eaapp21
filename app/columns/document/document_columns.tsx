@@ -19,7 +19,9 @@ export default function DocumentColumns() {
       {
         accessorKey: "doc_type",
         header: () => "Type",
-        cell: (info) => info.getValue(),
+        cell: ({ row }) => row.original.confirmed
+          ? `${row.original.doc_type} (confirmed)`
+          : row.original.doc_type,
         footer: (props) => props.column.id,
         size: 110,
       },
