@@ -44,7 +44,7 @@ export default function WarrantyPage() {
   const [showAddText, setShowAddText] = useState(false);
   const { order } = useOrderStore();
   const { warranty, getWarrantyByUidOrder } = useWarrantyStore();
-  const { positions, texts, addText, deleteText, costestimate, isConfirmed, getConfirmedCostestimate } = useCostestimateStore();
+  const { positions, texts, addText, updateText, deleteText, costestimate, isConfirmed, getConfirmedCostestimate } = useCostestimateStore();
   const { control, register, handleSubmit, reset, trigger, getValues, formState: { isDirty, isSubmitting, errors } } = useForm<WarrantyForm>({
     resolver: zodResolver(warrantyFormSchema),
   });
@@ -117,6 +117,7 @@ export default function WarrantyPage() {
           <OrderTextList
             texts={warrantyTexts}
             emptyText="No warranty texts available."
+            onEdit={updateText}
             onDelete={deleteText}
           />
         </div>

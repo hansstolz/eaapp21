@@ -1987,3 +1987,14 @@ view ea_warranty_report {
   customer_no           Int?
   warranty_invoice_no   Int?
 }
+model ea_fixes {
+  uid_fix     Int      @id @default(autoincrement()) @db.UnsignedInt
+  title       String   @db.VarChar(160)
+  description String   @db.Text
+  comment     String?  @db.Text
+  resolved    Boolean  @default(false)
+  created_at  DateTime @default(now()) @db.DateTime(3)
+  updated_at  DateTime @default(now()) @updatedAt @db.DateTime(3)
+
+  @@index([resolved, updated_at])
+}

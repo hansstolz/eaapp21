@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Controller,
   type Control,
+  type FieldPathByValue,
   type FieldValues,
   type UseFormRegisterReturn,
+  useController,
 } from "react-hook-form";
 import { Input } from "@/components/app/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import type { DropdownItem } from "@/app/data_types/data/values_data";
 import { cn } from "@/lib/utils";
+import type { WorksheetForm } from "./WorksheetSchema";
 
 export function WorksheetInput({
   register,
@@ -46,6 +49,41 @@ export function WorksheetInput({
         />
       )}
       {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+export function WorksheetMeasurementInput({
+  control,
+  name,
+}: {
+  control: Control<WorksheetForm>;
+  name: FieldPathByValue<WorksheetForm, number>;
+}) {
+  const { field, fieldState } = useController({ control, name });
+  const [draft, setDraft] = useState<string | null>(null);
+  const formattedValue = Number.isFinite(field.value) ? field.value.toFixed(2) : "";
+
+  return (
+    <div className="grid w-full gap-1">
+      <Input
+        {...field}
+        inputMode="decimal"
+        value={draft ?? formattedValue}
+        aria-invalid={fieldState.invalid}
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          const normalized = value.trim().replace(",", ".");
+          setDraft(value);
+          field.onChange(normalized === "" ? NaN : Number(normalized));
+        }}
+        onBlur={() => {
+          if (Number.isFinite(field.value)) setDraft(null);
+          field.onBlur();
+        }}
+        className="rounded-sm border border-gray-300 bg-gray-100 text-black"
+      />
+      {fieldState.error && <p className="text-xs text-destructive">{fieldState.error.message}</p>}
     </div>
   );
 }

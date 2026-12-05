@@ -5,7 +5,7 @@ import { findOwnedCostestimate, findOwnedOrder } from "@/lib/order-detail";
 import { errorResponse, parsePositiveId, readJsonObject } from "@/lib/route-utils";
 import { prisma } from "@/lib/prisma";
 
-export async function handleDocumentRequest(request: Request, type: "costestimate" | "invoice" | "creditnote" | "payment" | "reminder" | "warranty") {
+export async function handleDocumentRequest(request: Request, type: "costestimate" | "invoice" | "creditnote" | "payment" | "reminder" | "warranty" | "worksheet") {
   const session = await getAuthSession();
   if (!session) return errorResponse("Nicht authentifiziert.", 401);
   const body = await readJsonObject(request);
@@ -24,6 +24,8 @@ export async function handleDocumentRequest(request: Request, type: "costestimat
     return errorResponse("Für Mahnungen ist nur das Mahnungs-Dokument verfügbar.", 400);
   if (type === "warranty" && body.documents !== "document")
     return errorResponse("Für Gewährleistungen ist nur das Warranty-Dokument verfügbar.", 400);
+  if (type === "worksheet" && (body.action !== "print" || body.documents !== "document"))
+    return errorResponse("Für Worksheets ist nur Print verfügbar.", 400);
   const document = type === "costestimate"
     ? await findOwnedCostestimate(id, session.userGroup)
     : await findOwnedOrder(id, session.userGroup);
@@ -110,7 +112,7 @@ export async function handleDocumentRequest(request: Request, type: "costestimat
             order_no: order.order_no,
             doc_date: now,
             customer: order.customer_name?.slice(0, 100),
-            doc_type: { costestimate: "Costestimate", invoice: "Invoice", creditnote: "Creditnote", payment: "Payments", reminder: "Reminders", warranty: "Warranty" }[type],
+            doc_type: { costestimate: "Costestimate", invoice: "Invoice", creditnote: "Creditnote", payment: "Payments", reminder: "Reminders", warranty: "Warranty", worksheet: "Worksheet" }[type],
             user: session.username.slice(0, 45),
             printed: email ? null : now,
             fork: order.fork_model?.slice(0, 100),
@@ -120,7 +122,7 @@ export async function handleDocumentRequest(request: Request, type: "costestimat
             sent_by: email ? "Mail" : "Print",
           })),
         });
-        if (type !== "payment" && type !== "reminder" && type !== "warranty") await advanceOrderStatus(tx, order.uid_order, session.userGroup,
+        if (type === "invoice" || type === "creditnote" || type === "costestimate") await advanceOrderStatus(tx, order.uid_order, session.userGroup,
           type === "invoice" ? OrderStatus.Invoice : type === "creditnote" ? OrderStatus.Credit
             : type === "costestimate" && "costestimate_confirm_check" in document && document.costestimate_confirm_check === 1 ? OrderStatus.CostestimateConf : OrderStatus.Costestimate);
       });

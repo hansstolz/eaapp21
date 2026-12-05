@@ -69,6 +69,7 @@ export default function CostestimateTab() {
     saveCostestimate,
     texts,
     addText,
+    updateText,
     deleteText,
   } = useCostestimateStore();
   const costestimateTexts = texts.filter((text) => text.type === 0);
@@ -199,6 +200,7 @@ export default function CostestimateTab() {
             <OrderTextList
               texts={costestimateTexts}
               emptyText="No costestimate texts available."
+              onEdit={updateText}
               onDelete={deleteText}
             />
           </div>

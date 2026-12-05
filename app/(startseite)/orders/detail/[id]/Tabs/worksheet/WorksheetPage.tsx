@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { FiSettings } from "react-icons/fi";
 import WorksheetController from "./WorksheetController";
 
@@ -11,16 +11,16 @@ import HLine from "@/components/app/hline";
 import { PageColumns } from "@/components/app/TwoPageColumns";
 import SmallText from "@/components/app/Texts";
 import SubSection from "@/components/app/SubSection";
-import CalculationDialog from "@/app/dialogs/worksheet/CalculationDialog";
+import OrderDocumentActions from "@/app/dialogs/orders/OrderDocumentActions";
 import {
   InfoLabel,
   InputMenu,
   WorksheetInfoRow,
   WorksheetInput as LabeledInput,
+  WorksheetMeasurementInput,
   WorksheetReadonlyField,
 } from "./WorksheetFields";
 export default function WorksheetPage() {
-  const [showCalcDialog, setShowCalcDialog] = useState(false);
   const {
     register,
     errors,
@@ -32,6 +32,7 @@ export default function WorksheetPage() {
     air_pressure,
     diagnosis,
     warranty,
+    worksheet,
     isConfirmed,
     handleSubmit,
     isDirty,
@@ -43,6 +44,11 @@ export default function WorksheetPage() {
       <Button disabled={!isDirty} type="submit" size="xs">
         Save
       </Button>
+      <OrderDocumentActions
+        documentType="Worksheet"
+        documentNo={worksheet?.worksheet_no}
+        disabled={!worksheet}
+      />
       <Button type="button" onClick={copyToCal} size="xs">
         Cal
       </Button>
@@ -53,17 +59,7 @@ export default function WorksheetPage() {
     return (
       <form onSubmit={handleSubmit(submitHandler)}>
         <SubSection icon={FiSettings} title={"Worksheet"} actions={actions}>
-          <div className="flex flex-row justify-between">
-            <div className="flex flex-row gap-3">
-              <Button
-                type="button"
-                onClick={() => setShowCalcDialog(true)}
-                className="mt-6"
-                size="xs"
-              >
-                Calculation
-              </Button>
-            </div>
+          <div className="flex flex-row justify-end">
             <div className="flex flex-row gap-3">
               <LabeledInput
                 register={register("worker_worksheet")}
@@ -272,109 +268,37 @@ export default function WorksheetPage() {
                     <div>
                       <SmallText className="text-center">1+3</SmallText>
                       <div className="flex flex-col gap-3">
-                        <LabeledInput
-                          register={register("steeringinner_si13_1", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringinner_si13_1?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringinner_si13_1" />
 
-                        <LabeledInput
-                          register={register("steeringinner_si13_2", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringinner_si13_2?.message}
-                        />
-                        <LabeledInput
-                          register={register("steeringinner_si13_3", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringinner_si13_3?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringinner_si13_2" />
+                        <WorksheetMeasurementInput control={control} name="steeringinner_si13_3" />
                       </div>
                     </div>
                     <div>
                       <SmallText className="text-center">2+4</SmallText>
                       <div className="flex flex-col gap-3">
-                        <LabeledInput
-                          register={register("steeringinner_si24_1", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringinner_si24_1?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringinner_si24_1" />
 
-                        <LabeledInput
-                          register={register("steeringinner_si24_2", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringinner_si24_2?.message}
-                        />
-                        <LabeledInput
-                          register={register("steeringinner_si24_3", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringinner_si24_3?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringinner_si24_2" />
+                        <WorksheetMeasurementInput control={control} name="steeringinner_si24_3" />
                       </div>
                     </div>
                   </PageColumns>
                   <PageColumns className="mt-16.5 grid-cols-2">
                     <div>
                       <div className="flex flex-col gap-3">
-                        <LabeledInput
-                          register={register("steeringouter_so13_1", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringouter_so13_1?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringouter_so13_1" />
 
-                        <LabeledInput
-                          register={register("steeringouter_so13_2", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringouter_so13_2?.message}
-                        />
-                        <LabeledInput
-                          register={register("steeringouter_so13_3", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringouter_so13_3?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringouter_so13_2" />
+                        <WorksheetMeasurementInput control={control} name="steeringouter_so13_3" />
                       </div>
                     </div>
                     <div>
                       <div className="flex flex-col gap-3">
-                        <LabeledInput
-                          register={register("steeringouter_so24_1", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringouter_so24_1?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringouter_so24_1" />
 
-                        <LabeledInput
-                          register={register("steeringouter_so24_2", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringouter_so24_2?.message}
-                        />
-                        <LabeledInput
-                          register={register("steeringouter_so24_3", {
-                            valueAsNumber: true,
-                          })}
-                          label={""}
-                          error={errors.steeringouter_so24_3?.message}
-                        />
+                        <WorksheetMeasurementInput control={control} name="steeringouter_so24_2" />
+                        <WorksheetMeasurementInput control={control} name="steeringouter_so24_3" />
                       </div>
                     </div>
                   </PageColumns>
@@ -386,84 +310,36 @@ export default function WorksheetPage() {
                       <div className="flex flex-col gap-3">
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="text-right">IR1</SmallText>
-                          <LabeledInput
-                            register={register("innerraces_1_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_1_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_1_in" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="text-right">IR2</SmallText>
-                          <LabeledInput
-                            register={register("innerraces_2_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_2_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_2_in" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="text-right">IR3</SmallText>
-                          <LabeledInput
-                            register={register("innerraces_3_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_3_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_3_in" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="text-right">IR4</SmallText>
-                          <LabeledInput
-                            register={register("innerraces_4_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_4_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_4_in" />
                         </div>
 
                         <div className="mt-3 flex flex-row gap-1 items-center">
                           <SmallText className="mt-2 text-right">OR1</SmallText>
-                          <LabeledInput
-                            register={register("outerraces_1_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_1_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_1_in" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="mt-2 text-right">OR2</SmallText>
-                          <LabeledInput
-                            register={register("outerraces_2_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_2_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_2_in" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="mt-2 text-right">OR3</SmallText>
-                          <LabeledInput
-                            register={register("outerraces_3_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_3_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_3_in" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
                           <SmallText className="mt-2 text-right">OR4</SmallText>
-                          <LabeledInput
-                            register={register("outerraces_4_in", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_4_in?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_4_in" />
                         </div>
                       </div>
                     </div>
@@ -472,77 +348,29 @@ export default function WorksheetPage() {
                       <SmallText className="text-center">out</SmallText>
                       <div className="flex flex-col gap-3">
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("innerraces_1_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_1_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_1_out" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("innerraces_2_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_2_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_2_out" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("innerraces_3_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_3_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_3_out" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("innerraces_4_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.innerraces_4_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="innerraces_4_out" />
                         </div>
 
                         <div className="mt-3 flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("outerraces_1_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_1_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_1_out" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("outerraces_2_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_2_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_2_out" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("outerraces_3_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_3_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_3_out" />
                         </div>
                         <div className="flex flex-row gap-1 items-center">
-                          <LabeledInput
-                            register={register("outerraces_4_out", {
-                              valueAsNumber: true,
-                            })}
-                            label={""}
-                            error={errors.outerraces_4_out?.message}
-                          />
+                          <WorksheetMeasurementInput control={control} name="outerraces_4_out" />
                         </div>
                       </div>
                     </div>
@@ -619,12 +447,6 @@ export default function WorksheetPage() {
                 />
             </div>
           </div>
-          {showCalcDialog && (
-            <CalculationDialog
-              isOpen={showCalcDialog}
-              setIsOpen={setShowCalcDialog}
-            />
-          )}
         </SubSection>
       </form>
     );

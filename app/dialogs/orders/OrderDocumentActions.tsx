@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { useDocumentRefreshStore } from "@/app/stores/documents/document_store";
 import MovableDialog from "@/components/app/movable_dialog";
 
-type DocumentType = "Costestimate" | "Invoice" | "Creditnote" | "Warranty" | "Reminders" | "Payments" | "Mail";
+type DocumentType = "Costestimate" | "Invoice" | "Creditnote" | "Warranty" | "Reminders" | "Payments" | "Worksheet" | "Mail";
 const documentEndpoints: Partial<Record<DocumentType, string>> = {
   Costestimate: "/orders/costestimate_document",
   Invoice: "/orders/invoice_document",
@@ -22,6 +22,7 @@ const documentEndpoints: Partial<Record<DocumentType, string>> = {
   Reminders: "/orders/reminder_document",
   Mail: "/mails/document",
   Warranty: "/orders/warranty_document",
+  Worksheet: "/orders/worksheet_document",
 };
 
 type Props = { documentType: DocumentType; documentNo?: number | null; documentId?: number | null; disabled?: boolean; beforeRequest?: () => Promise<void> };
@@ -235,9 +236,10 @@ export default function OrderDocumentActions(props: Props) {
   const { order } = useOrderStore();
   const [dialog, setDialog] = useState<"print" | "mail" | null>(null);
   const data = order?.getOrder();
+  const canMail = props.documentType !== "Payments" && props.documentType !== "Worksheet";
   const context: Context = {
     ...props,
-    documentId: props.documentType === "Invoice" || props.documentType === "Creditnote" || props.documentType === "Payments" || props.documentType === "Reminders" || props.documentType === "Warranty" ? order?.uid_order : props.documentId,
+    documentId: props.documentType === "Costestimate" || props.documentType === "Mail" ? props.documentId : order?.uid_order,
     documentNo: props.documentNo ?? (props.documentType === "Invoice" ? data?.invoice_no : null),
     orderId: order?.uid_order ?? 0,
     customer: data?.customer_name ?? "",
@@ -247,11 +249,11 @@ export default function OrderDocumentActions(props: Props) {
     onClose: () => setDialog(null),
   };
   return <>
-    {props.documentType !== "Payments" && (
+    {canMail && (
       <Button disabled={!order || props.disabled} type="button" size="sm" onClick={() => setDialog("mail")}><FiMail /> Mail</Button>
     )}
     <Button disabled={!order || props.disabled} type="button" size="sm" onClick={() => setDialog("print")}><FiPrinter /> Print</Button>
     {order && !props.disabled && dialog === "print" && <PrintDialog key={`${order.uid_order}-${props.documentNo ?? ""}`} {...context} />}
-    {order && dialog === "mail" && props.documentType !== "Payments" && <MailDialog key={`${order.uid_order}-${props.documentNo ?? ""}`} {...context} />}
+    {order && dialog === "mail" && canMail && <MailDialog key={`${order.uid_order}-${props.documentNo ?? ""}`} {...context} />}
   </>;
 }

@@ -18,7 +18,7 @@ import OrderTextList from "@/app/dialogs/texts/OrderTextList";
 
 export default function InvoicePage() {
   const [showAddText, setShowAddText] = useState(false);
-  const { addText, deleteText } = useCostestimateStore();
+  const { addText, updateText, deleteText } = useCostestimateStore();
   const {
     control,
     register,
@@ -75,6 +75,7 @@ export default function InvoicePage() {
           <OrderTextList
             texts={invoiceTexts}
             emptyText="No invoice texts available."
+            onEdit={updateText}
             onDelete={deleteText}
           />
         </div>

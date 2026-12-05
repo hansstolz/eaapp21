@@ -44,6 +44,7 @@ interface CostestimateStore {
   savePosition: (position: EaOrdersPositions) => Promise<void>;
   deletePosition: (uidPosition: number) => Promise<void>;
   addText: (text: EaText, type: number) => Promise<void>;
+  updateText: (uidOrdersText: number, content: string) => Promise<void>;
   deleteText: (uidOrdersText: number) => Promise<void>;
   getPosition: (selectedRow: number) => void;
 }
@@ -232,6 +233,26 @@ export const createCostestimateStore = create<
       toast.success("Text added");
     },
 
+    updateText: async (uidOrdersText, content) => {
+      const response = await fetch(`/orders/update_order_text/${uidOrdersText}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: content }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(body?.error ?? "Failed to save text");
+      }
+      set((state) => ({
+        texts: state.texts.map((text) =>
+          text.uid_orders_texts === uidOrdersText ? { ...text, text: content } : text,
+        ),
+      }));
+      toast.success("Text saved");
+    },
+
     deleteText: async (uidOrdersText: number) => {
       const response = await fetch(
         `/orders/delete_order_text/${uidOrdersText}`,
@@ -289,6 +310,7 @@ export const useCostestimateStore = () => {
     savePosition,
     deletePosition,
     addText,
+    updateText,
     deleteText,
     getPosition,
   } = createCostestimateStore();
@@ -315,6 +337,7 @@ export const useCostestimateStore = () => {
     savePosition,
     deletePosition,
     addText,
+    updateText,
     deleteText,
     getPosition,
   };

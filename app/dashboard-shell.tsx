@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgeCent,
+  Bug,
   ClipboardList,
   FilePlus2,
   Gem,
@@ -59,6 +60,7 @@ const menuItems = [
     submenus: ["Forms", "General", "E-General", "User"],
   },
   { label: "Reference Fork", icon: Share2 },
+  { label: "Fixes", icon: Bug },
 ];
 
 function canSeeMenu(item: (typeof menuItems)[number], userRights: string) {
