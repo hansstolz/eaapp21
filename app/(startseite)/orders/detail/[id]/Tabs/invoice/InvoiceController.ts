@@ -59,6 +59,7 @@ export default function InvoiceController() {
     ...form,
     errors: form.formState.errors,
     isDirty: form.formState.isDirty,
+    invoiceNo: order?.getOrder().invoice_no,
     positions,
     texts,
     isConfirmed,

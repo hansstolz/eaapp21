@@ -20,6 +20,9 @@ import {
   WorksheetMeasurementInput,
   WorksheetReadonlyField,
 } from "./WorksheetFields";
+
+const headerClassName = "border-blue-300 bg-blue-50 text-blue-800";
+
 export default function WorksheetPage() {
   const {
     register,
@@ -39,17 +42,19 @@ export default function WorksheetPage() {
     submitHandler,
     copyToCal,
   } = WorksheetController();
+  const worksheetNo = worksheet?.worksheet_no;
+  const title = worksheetNo != null ? `Worksheet #${worksheetNo}` : "Worksheet";
   const actions = (
     <div className="flex flex-row gap-3">
-      <Button disabled={!isDirty} type="submit" size="xs">
+      <Button disabled={!isDirty} type="submit" size="sm">
         Save
       </Button>
       <OrderDocumentActions
         documentType="Worksheet"
-        documentNo={worksheet?.worksheet_no}
+        documentNo={worksheetNo}
         disabled={!worksheet}
       />
-      <Button type="button" onClick={copyToCal} size="xs">
+      <Button type="button" onClick={copyToCal} size="sm">
         Cal
       </Button>
     </div>
@@ -58,7 +63,7 @@ export default function WorksheetPage() {
   if (isConfirmed) {
     return (
       <form onSubmit={handleSubmit(submitHandler)}>
-        <SubSection icon={FiSettings} title={"Worksheet"} actions={actions}>
+        <SubSection icon={FiSettings} title={title} actions={actions} headerClassName={headerClassName}>
           <div className="flex flex-row justify-end">
             <div className="flex flex-row gap-3">
               <LabeledInput
@@ -453,7 +458,9 @@ export default function WorksheetPage() {
   }
 
   return (
-    <div className="text-xl p-12 text-primary-700">Confirm Costestimate!</div>
+    <SubSection icon={FiSettings} title={title} headerClassName={headerClassName}>
+      <div className="text-xl p-12 text-primary-700">Confirm Costestimate!</div>
+    </SubSection>
   );
 }
 

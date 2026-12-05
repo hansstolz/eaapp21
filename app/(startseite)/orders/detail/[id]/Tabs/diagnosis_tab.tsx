@@ -34,6 +34,8 @@ export default function DiagnosisTab() {
   const { order } = useOrderStore();
   const { diagnosis, values, uses, settings, submitDiagnosis } =
     useDiagnosisStore();
+  const diagnosisNo = diagnosis?.diagnosis_no ?? order?.getOrder().diagnosis_no;
+  const worksheetNo = order?.getOrder().worksheet_no;
   const {
     costestimates,
     costestimatesOrderId,
@@ -144,10 +146,13 @@ export default function DiagnosisTab() {
       <div className={"mb-8 mt-4"}>
         <form onSubmit={handleSubmit(submitData)}>
           <div className="flex gap-2 text-md text-blue-800  mb-4 font-medium">
-            <div className="w-full bg-blue-50 border-solid border border-blue-300 rounded-md flex flex-row justify-between p-2 ">
-              <div className="flex flex-row gap-1 items-center">
-                <FaStethoscope />
-                <div>Diagnosis</div>
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-md border border-blue-300 bg-blue-50 p-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <div className="flex items-center gap-1">
+                  <FaStethoscope aria-hidden="true" />
+                  <span>Diagnosis{diagnosisNo != null ? ` #${diagnosisNo}` : ""}</span>
+                </div>
+                {worksheetNo != null && <span>Worksheet #{worksheetNo}</span>}
               </div>
               <div className="flex flex-row gap-3">
                 <Button disabled={!isDirty} type="submit" size="sm">

@@ -8,6 +8,14 @@ export async function nextOrderNumber(tx: Prisma.TransactionClient, userGroup: s
   return reserveNumber(tx, `ea_orders_${userGroup}`, "Auftrag");
 }
 
+export async function nextDiagnosisNumber(tx: Prisma.TransactionClient, userGroup: string): Promise<number> {
+  return reserveNumber(tx, `ea_diagnosis_${userGroup}`, "Diagnose");
+}
+
+export async function nextWorksheetNumber(tx: Prisma.TransactionClient, userGroup: string): Promise<number> {
+  return reserveNumber(tx, `ea_worksheet_${userGroup}`, "Worksheet");
+}
+
 export async function nextCustomerNumber(tx: Prisma.TransactionClient): Promise<number> {
   return reserveNumber(tx, "ea_customer", "Customer");
 }

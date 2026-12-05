@@ -25,6 +25,7 @@ export default function InvoicePage() {
     errors,
     handleSubmit,
     isDirty,
+    invoiceNo,
     positions,
     texts,
     isConfirmed,
@@ -36,21 +37,27 @@ export default function InvoicePage() {
     void savePosition({ ...position, article_creditnote_int: checked ? 1 : 0 });
   });
   const invoiceTexts = texts.filter((text) => text.type === 1);
+  const title = invoiceNo ? `Invoice #${invoiceNo}` : "Invoice";
+  const headerClassName = invoiceNo ? "border-blue-300 bg-blue-50 text-blue-800" : undefined;
 
   if (!isConfirmed) {
-    return <div className="p-12 text-xl text-primary-700">Confirm Costestimate!</div>;
+    return (
+      <SubSection icon={FaFileInvoiceDollar} title={title} headerClassName={headerClassName}>
+        <div className="p-12 text-xl text-primary-700">Confirm Costestimate!</div>
+      </SubSection>
+    );
   }
 
   const actions = (
     <div className="flex gap-3">
       <Button disabled={!isDirty} type="submit" size="sm">Save</Button>
-      <OrderDocumentActions documentType="Invoice" />
+      <OrderDocumentActions documentType="Invoice" documentNo={invoiceNo} />
     </div>
   );
 
   return (
     <form onSubmit={handleSubmit(submitHandler)}>
-      <SubSection icon={FaFileInvoiceDollar} title="Invoice" actions={actions}>
+      <SubSection icon={FaFileInvoiceDollar} title={title} actions={actions} headerClassName={headerClassName}>
         <div className="flex flex-row justify-between">
           <div className="ml-auto flex flex-row gap-3">
             <WorksheetInput register={register("worker_invoice")} label="Worker" error={errors.worker_invoice?.message} />

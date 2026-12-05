@@ -72,6 +72,8 @@ export default function CostestimateTab() {
     updateText,
     deleteText,
   } = useCostestimateStore();
+  const activeCostestimate = costestimate?.uid_order === order?.uid_order ? costestimate : null;
+  const costestimateNo = activeCostestimate?.costestimate_no;
   const costestimateTexts = texts.filter((text) => text.type === 0);
   const firstCostestimateUid = costestimatesOrderId === order?.uid_order ? costestimates[0]?.value : undefined;
   const {
@@ -110,14 +112,14 @@ export default function CostestimateTab() {
             <div className="w-full bg-blue-50 border-solid border border-blue-300 rounded-md flex flex-row justify-between p-2 ">
               <div className="flex flex-row gap-1 items-center">
                 <FaEuroSign />
-                <div>Costestimate</div>
+                <div>Costestimate{costestimateNo ? ` #${costestimateNo}` : ""}</div>
               </div>
               <div className="flex flex-row gap-3">
                 <Button disabled={!isDirty} type="submit" size="sm">
                   Save
                 </Button>
 
-                <OrderDocumentActions documentType="Costestimate" documentId={costestimate?.uid_order === order?.uid_order ? costestimate?.uid_costestimates : null} documentNo={costestimate?.costestimate_no} />
+                <OrderDocumentActions documentType="Costestimate" documentId={activeCostestimate?.uid_costestimates} documentNo={costestimateNo} />
 
                 <Button type="button" onClick={copyToCal} size="sm">
                   <FiCalendar /> Cal

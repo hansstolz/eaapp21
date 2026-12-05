@@ -2,7 +2,7 @@ import { getAuthSession } from "@/lib/auth-session";
 import { prisma } from "@/lib/prisma";
 import { errorResponse, parsePositiveId, readJsonObject } from "@/lib/route-utils";
 import { OrderStatus } from "@/app/data_types/orders/order_status";
-import { nextCostestimateNumber, nextOrderNumber } from "@/lib/costestimate-number";
+import { nextCostestimateNumber, nextDiagnosisNumber, nextOrderNumber, nextWorksheetNumber } from "@/lib/costestimate-number";
 
 const cleanSearch = (value: string | null) =>
   (value ?? "").replace(/[.\-'*+´`\"]/g, "");
@@ -30,8 +30,12 @@ export async function POST(request: Request) {
   const order = await prisma.$transaction(async (tx) => {
     const costestimateNo = await nextCostestimateNumber(tx, session.userGroup);
     const orderNo = await nextOrderNumber(tx, session.userGroup);
+    const diagnosisNo = await nextDiagnosisNumber(tx, session.userGroup);
+    const worksheetNo = await nextWorksheetNumber(tx, session.userGroup);
     const created = await tx.ea_orders.create({ data: {
       order_no: orderNo,
+      diagnosis_no: diagnosisNo,
+      worksheet_no: worksheetNo,
       invoice_no: null,
       user_group: session.userGroup,
       bank_account: customer.bank_account,
@@ -73,11 +77,13 @@ export async function POST(request: Request) {
         user_group: session.userGroup, created_at: now, updated_at: now,
       } }),
       tx.ea_worksheet.create({ data: {
+        worksheet_no: worksheetNo,
         uid_order: uidOrder, worker_worksheet: worker, worksheet_date: now,
         notes_worksheet_extern: "", notes_intern_worksheet: "", text_consult_worksheet: "",
         user_group: session.userGroup, created_at: now, updated_at: now,
       } }),
       tx.ea_diagnosis.create({ data: {
+        diagnosis_no: diagnosisNo,
         uid_order: uidOrder, worker_diagnosis: worker,
         work_diagnosis_date: now, diagnosis_date: now,
         notes_diagnosis_extern: "", customer_height: "", customer_weight: "",
