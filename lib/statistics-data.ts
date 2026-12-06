@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { CustomerCategory } from "@/app/data_types/orders/customer_category";
 
 export type StatisticPeriod = {
   year: number;
@@ -47,6 +48,7 @@ export async function getOpenItems(userGroup: string, period: StatisticPeriod) {
     where: {
       user_group: userGroup,
       invoice_date: dateWhere(period),
+      invoice_no: { gt: 0 },
       cal_outstanding_money: { gt: 0 },
     },
     select: {
@@ -74,6 +76,71 @@ export async function getOpenItems(userGroup: string, period: StatisticPeriod) {
       ? Math.max(0, Math.floor((today - order.invoice_date.getTime()) / 86_400_000))
       : 0,
   }));
+}
+
+export type ForkServiceMonths = 24 | 30 | 36;
+export type ForkServiceCustomerType = "all" | "dealer" | "private" | "dealer-customer";
+
+export type ForkServiceItem = {
+  forkId: number;
+  orderId: number;
+  forkNo: number | null;
+  forkModel: string | null;
+  customer: string | null;
+  invoiceDate: string;
+  serviceStatus: "Service" | "No Service" | "Mail send" | "Serviced";
+  serviceRequest: string | null;
+};
+
+const forkServiceDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export async function getForkServiceItems(
+  userGroup: string,
+  months: ForkServiceMonths,
+  status: ForkServiceItem["serviceStatus"],
+  customerType: ForkServiceCustomerType,
+) {
+  const today = forkServiceDate.format(new Date());
+  return prisma.$queryRaw<ForkServiceItem[]>`
+    SELECT f.uid_fork AS forkId,
+           o.uid_order AS orderId,
+           COALESCE(NULLIF(f.fork_no, 0), NULLIF(o.fork_no, 0)) AS forkNo,
+           COALESCE(NULLIF(TRIM(f.fork_model), ''), NULLIF(TRIM(o.fork_model), '')) AS forkModel,
+           COALESCE(NULLIF(TRIM(o.customer_name), ''), NULLIF(TRIM(f.customer_name), '')) AS customer,
+           DATE_FORMAT(o.invoice_date, '%d.%m.%Y') AS invoiceDate,
+           f.service_status AS serviceStatus,
+           DATE_FORMAT(f.service_request, '%d.%m.%Y') AS serviceRequest
+    FROM ea_orders o
+    JOIN ea_forks f ON f.uid_fork = o.uid_fork AND f.user_group = o.user_group
+    WHERE o.user_group = ${userGroup}
+      AND o.invoice_no > 0
+      AND f.service_status = ${status}
+      AND (${customerType} = 'all' OR CASE
+        WHEN o.customer_category_no = ${CustomerCategory.private} THEN 'private'
+        WHEN o.customer_category_no = ${CustomerCategory.dealer} THEN
+          CASE WHEN o.uid_client > 0 OR f.uid_client > 0
+            OR NULLIF(TRIM(o.customer_client_name), '') IS NOT NULL
+            OR NULLIF(TRIM(f.client_name), '') IS NOT NULL
+            THEN 'dealer-customer' ELSE 'dealer' END
+      END = ${customerType})
+      AND o.invoice_date >= DATE_ADD(DATE_SUB(CAST(${today} AS DATE), INTERVAL ${months + 6} MONTH), INTERVAL 1 DAY)
+      AND o.invoice_date < DATE_ADD(DATE_SUB(CAST(${today} AS DATE), INTERVAL ${months} MONTH), INTERVAL 1 DAY)
+      AND NOT EXISTS (
+        SELECT 1
+        FROM ea_orders newer
+        WHERE newer.uid_fork = o.uid_fork
+          AND newer.user_group = o.user_group
+          AND newer.invoice_no > 0
+          AND (newer.invoice_date > o.invoice_date
+            OR (newer.invoice_date = o.invoice_date AND newer.uid_order > o.uid_order))
+      )
+    ORDER BY o.invoice_date ASC, f.uid_fork ASC
+  `;
 }
 
 export async function getArticleStatistics(

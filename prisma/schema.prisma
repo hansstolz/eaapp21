@@ -379,6 +379,13 @@ model ea_documents {
   @@fulltext([customer, doc_type, fork, doc_name], map: "ft_document")
 }
 
+enum ForkServiceStatus {
+  SERVICE    @map("Service")
+  NO_SERVICE @map("No Service")
+  MAIL_SEND  @map("Mail send")
+  SERVICED   @map("Serviced")
+}
+
 model ea_forks {
   uid_fork           Int       @id @default(autoincrement()) @db.UnsignedInt
   pics_amount_calc   Int?      @default(0)
@@ -409,6 +416,8 @@ model ea_forks {
   use_               String?   @db.VarChar(100)
   file_name          String?   @db.VarChar(100)
   memo               String?   @db.Text
+  service_status     ForkServiceStatus?
+  service_request    DateTime? @db.Date
   model_             String?   @db.VarChar(50)
   uid_client         Int       @db.UnsignedInt
   uid_customer       Int       @db.UnsignedInt

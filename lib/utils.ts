@@ -36,38 +36,20 @@ export function removeFromArray<T>(
 export const onlyDigitsPoint = (
   event: React.KeyboardEvent<HTMLInputElement>,
 ): boolean => {
-  const value = (event.target as HTMLInputElement).value;
-
-  if (event.key == "." && value.includes(".")) {
-    event.preventDefault();
-    return false;
+  const { key, ctrlKey, metaKey, altKey } = event;
+  if (ctrlKey || metaKey || altKey || event.nativeEvent.isComposing || key.length !== 1) {
+    return true;
   }
 
-  if (!isNaN(Number(event.key))) {
-    const parts = value.split(".");
+  const { value, selectionStart, selectionEnd } = event.currentTarget;
+  const nextValue =
+    value.slice(0, selectionStart ?? value.length) +
+    key +
+    value.slice(selectionEnd ?? value.length);
+  if (/^-?\d*(?:\.\d{0,2})?$/.test(nextValue)) return true;
 
-    if (parts.length > 1) {
-      //alert(event.location);
-      if (parts[1].length >= 2) {
-        event.preventDefault();
-        return false;
-      }
-    }
-  }
-
-  if (
-    isNaN(Number(event.key)) &&
-    event.key !== "Backspace" &&
-    event.key !== "." &&
-    event.key !== "-" &&
-    event.key !== "Tab" &&
-    event.key !== "ArrowRight" &&
-    event.key !== "ArrowLeft"
-  ) {
-    event.preventDefault();
-    return false;
-  }
-  return true;
+  event.preventDefault();
+  return false;
 };
 
 export const onlyDigits = (

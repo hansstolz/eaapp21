@@ -2,15 +2,15 @@ import React from "react";
 import PageOf from "./PageOf";
 import PageButtons from "./PageButtons";
 
-type Props<T> = {
-  paginated: TPaginatedResult<T>;
+type Props = {
+  paginated: TPaginated;
   actions: TPaginatedActions;
 };
 
-export default function PaginatedContainer<T>({
+export default function PaginatedContainer({
   paginated,
   actions,
-}: Props<T>) {
+}: Props) {
   return (
     <>
       <div className=" flex p-2 justify-between  ">

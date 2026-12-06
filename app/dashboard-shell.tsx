@@ -47,7 +47,7 @@ const menuItems = [
   {
     label: "Statistics",
     icon: LineChart,
-    submenus: ["Sales", "Open Items", "Article"],
+    submenus: ["Sales", "Open Items", "Article", "Fork Service"],
   },
   {
     label: "Values",
